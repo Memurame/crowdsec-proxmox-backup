@@ -1,0 +1,16 @@
+type: leaky
+name: local/pbs-auth-bf
+description: "PBS Web-GUI brute force (>=5 auth failures in 10m)"
+# Meta.source_ip ist zuverlässig gesetzt durch deinen Parser
+filter: 'evt.Parsed.program == "proxmox-backup-api" && evt.Meta.source_ip != ""'
+groupby: "evt.Meta.source_ip"
+capacity: 5
+leakspeed: "10m"
+blackhole: 0
+labels:
+  remediation: true
+  service: proxmox-backup-api
+  classification:
+    - attack.T1110
+  confidence: 0.8
+  spoofable: false

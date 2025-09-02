@@ -1,0 +1,25 @@
+name: local/proxmox-backup-api
+description: "Parse PBS authentication failures"
+filter: "evt.Parsed.program == 'proxmox-backup-api'"
+onsuccess: next_stage
+
+pattern_syntax:
+  PBS_AUTH_FAIL: 'authentication failure; rhost=\[::ffff:%{IPV4:client_ip}\]:%{POSINT:client_port} user=%{USERNAME:source_user}@%{WORD:realm} msg=%{GREEDYDATA:auth_msg}'
+
+nodes:
+  - grok:
+      name: "PBS_AUTH_FAIL"
+      apply_on: message
+      statics:
+        - meta: log_type
+          value: pbs_failed-auth
+        - meta: service
+          value: proxmox-backup-api
+        - meta: source_ip
+          expression: "evt.Parsed.client_ip"
+        - meta: source_user
+          expression: "evt.Parsed.source_user"
+        - meta: auth_msg
+          expression: "evt.Parsed.auth_msg"
+        - meta: source_port
+          expression: "evt.Parsed.client_port"
